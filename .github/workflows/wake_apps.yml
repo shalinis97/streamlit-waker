@@ -1,0 +1,56 @@
+# .github/workflows/wake_apps.yml
+#
+# GitHub Actions workflow — wakes Streamlit Community Cloud apps daily.
+#
+# This runs entirely in the cloud for free (GitHub-hosted runner).
+# Your machine does NOT need to be on.
+#
+# Schedule: every day at 06:00 UTC.
+# Adjust the cron expression below to change the time or timezone.
+# Cron format: minute  hour  day  month  weekday
+#
+# Useful tool for building cron expressions: https://crontab.guru
+
+name: Wake Streamlit Apps
+
+on:
+  # ── Scheduled trigger ───────────────────────────────────────────────────
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC every day
+
+  # ── Manual trigger (run from GitHub UI → Actions tab → "Run workflow") ──
+  workflow_dispatch:
+
+jobs:
+  wake-apps:
+    name: Wake Streamlit Community Cloud Apps
+    runs-on: ubuntu-latest        # Free GitHub-hosted Linux runner
+    timeout-minutes: 10           # Kill the job if it hangs for any reason
+
+    steps:
+      # 1. Check out the repository so wake_apps.py is available
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: pip install requests
+
+      # 4. Run the wake-up script
+      - name: Wake up Streamlit apps
+        run: python wake_apps.py
+
+      # 5. Upload the log file as a build artifact so you can review it
+      - name: Upload log file
+        if: always()              # Upload even if the previous step failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: wake-apps-log
+          path: wake_apps.log
+          retention-days: 14     # Keep logs for two weeks

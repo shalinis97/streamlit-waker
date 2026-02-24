@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Logs (keep the file pattern tracked but ignore actual log content commits)
+wake_apps.log
+schedule_runner.log
+
+# Claude Code local settings
+.claude/
+
+# macOS
+.DS_Store
